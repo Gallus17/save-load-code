@@ -2,12 +2,6 @@ class_name NodeSerializer
 
 const ANIM_META_KEY := "_saved_anim_state"
 
-# ---------------------------------------------------------------------------
-# SERIALIZE
-# Snapshots AnimationPlayer states, detaches runtime nodes, packs, saves,
-# then re-attaches runtime nodes so the live node keeps working.
-# Works on any Node subtree.
-# ---------------------------------------------------------------------------
 static func serialize_to_tscn(node: Node, save_path: String) -> void:
 	print('save path ', save_path)
 	DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
@@ -39,15 +33,11 @@ static func serialize_to_tscn(node: Node, save_path: String) -> void:
 	for n in detached:
 		node.add_child(n)
 
-# ---------------------------------------------------------------------------
-# DESERIALIZE — call AFTER add_child() so AnimationPlayers are in the tree
-# ---------------------------------------------------------------------------
+
 static func restore_animation_players(node: Node) -> void:
 	_restore_animation_players(node)
 
-# ---------------------------------------------------------------------------
-# PRIVATE HELPERS
-# ---------------------------------------------------------------------------
+
 static func _snapshot_animation_players(node: Node) -> void:
 	for child in node.get_children():
 		if child is AnimationPlayer:
@@ -99,11 +89,7 @@ static func _collect_exempt_nodes(node: Node, out: Array[Node]) -> void:
 		else:
 			_collect_exempt_nodes(child, out)
 
-# ---------------------------------------------------------------------------
-# Load a node from a saved .tscn if it exists, otherwise instantiate from
-# fallback_scene. Returns null on failure.
-# Call mark_fn (if provided) BEFORE add_child, restore AFTER.
-# ---------------------------------------------------------------------------
+
 static func load_or_instantiate(
 	save_path:      String,
 	fallback_scene: PackedScene,
@@ -129,9 +115,6 @@ static func load_or_instantiate(
 
 	return instance
 
-# ---------------------------------------------------------------------------
-# Call this AFTER add_child() to restore AnimationPlayer states.
-# Wraps restore_animation_players so callers don't need to import NodeSerializer.
-# ---------------------------------------------------------------------------
+
 static func finalize_load(instance: Node) -> void:
 	restore_animation_players(instance)
